@@ -1,4 +1,4 @@
-# HTTP Status Codes Troubleshooting Guide (Payment APIs)
+  # HTTP Status Codes Troubleshooting Guide (Payment APIs)
 
 Reference guide for diagnosing API integration and transaction processing issues between a merchant's backend and a payment service provider (PSP).
 
@@ -18,5 +18,5 @@ Reference guide for diagnosing API integration and transaction processing issues
 ## Key Operational Notes for Payment Support
 
 - **HTTP Status vs. Payment Status:** A `200 OK` means the API call was processed, not necessarily that the card was charged. Always inspect `status` (`approved` vs. `declined`) and `decline_code` in the JSON body.
-- **Safe Retries:** Never blindly retry `POST /payments` on a `500` or `504` timeout without an **idempotency key** (`order_id` or `Idempotency-Key` header), as the upstream bank may have already approved the transaction.
+- - **Safe Retries:** Never blindly retry `POST /payments` after a `500` error or `504` timeout, as the upstream bank may have already processed the transaction. If the API supports idempotency, use the same `Idempotency-Key` when retrying the same logical operation, following the provider's documentation. An `order_id` identifies the merchant's order but does not automatically prevent duplicate payment requests.
 - **Environment Mismatch:** One of the most common causes of `401` and `404` during onboarding is sending `sandbox` credentials to the `production` URL (or vice versa).
