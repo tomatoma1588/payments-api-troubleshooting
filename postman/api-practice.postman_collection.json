@@ -1,0 +1,388 @@
+{
+  "info": {
+    "name": "Payments API Troubleshooting Practice",
+    "description": "Practice collection covering REST CRUD operations, HTTP status code diagnostics (200-500), and Basic/Bearer authentication troubleshooting.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Basics (CRUD)",
+      "item": [
+        {
+          "name": "GET Post by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time < 1000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+                  "pm.test(\"Has userId and id\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"userId\");",
+                  "    pm.expect(body).to.have.property(\"id\", 1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{jsonplaceholder_url}}/posts/{{post_id}}"
+          }
+        },
+        {
+          "name": "POST Create Resource",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time < 1000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+                  "pm.test(\"Returns created payload with userId\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"userId\", 101);",
+                  "    pm.expect(body).to.have.property(\"id\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample Payment Order\",\n  \"body\": \"Order #ORD-1001 payload\",\n  \"userId\": 101\n}"
+            },
+            "url": "{{jsonplaceholder_url}}/posts"
+          }
+        },
+        {
+          "name": "PUT Update Resource",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time < 1000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+                  "pm.test(\"Updated title matches request\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.title).to.eql(\"Updated Payment Order\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"title\": \"Updated Payment Order\",\n  \"body\": \"Updated metadata\",\n  \"userId\": 1\n}"
+            },
+            "url": "{{jsonplaceholder_url}}/posts/{{post_id}}"
+          }
+        },
+        {
+          "name": "DELETE Resource",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time < 1000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{jsonplaceholder_url}}/posts/{{post_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Status Codes",
+      "item": [
+        {
+          "name": "Status 200 OK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time < 2000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{httpbin_url}}/status/200"
+          }
+        },
+        {
+          "name": "Status 400 Bad Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400 Bad Request\", () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{httpbin_url}}/status/400"
+          }
+        },
+        {
+          "name": "Status 401 Unauthorized",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{httpbin_url}}/status/401"
+          }
+        },
+        {
+          "name": "Status 403 Forbidden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{httpbin_url}}/status/403"
+          }
+        },
+        {
+          "name": "Status 404 Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{httpbin_url}}/status/404"
+          }
+        },
+        {
+          "name": "Status 429 Too Many Requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 429 Too Many Requests\", () => pm.response.to.have.status(429));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{httpbin_url}}/status/429"
+          }
+        },
+        {
+          "name": "Status 500 Internal Server Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 500 Internal Server Error\", () => pm.response.to.have.status(500));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{httpbin_url}}/status/500"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Auth",
+      "item": [
+        {
+          "name": "Basic Auth - Valid Credentials (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Authenticated is true\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.authenticated).to.eql(true);",
+                  "    pm.expect(body.user).to.eql(pm.environment.get(\"test_user\"));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{test_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{test_pass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{httpbin_url}}/basic-auth/{{test_user}}/{{test_pass}}"
+          }
+        },
+        {
+          "name": "Basic Auth - Wrong Password (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{test_user}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "wrong_password",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{httpbin_url}}/basic-auth/{{test_user}}/{{test_pass}}"
+          }
+        },
+        {
+          "name": "Bearer Token - Valid Token (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Token matches environment variable\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.authenticated).to.eql(true);",
+                  "    pm.expect(body.token).to.eql(pm.environment.get(\"valid_bearer_token\"));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{valid_bearer_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{httpbin_url}}/bearer"
+          }
+        },
+        {
+          "name": "Bearer Token - Missing Header (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 401 when Bearer header is omitted\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{httpbin_url}}/bearer"
+          }
+        }
+      ]
+    }
+  ]
+}
